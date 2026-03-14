@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* 幫整個網頁加上深色電競感背景 */
+body {
+  @apply bg-gray-900 text-white; 
+}
