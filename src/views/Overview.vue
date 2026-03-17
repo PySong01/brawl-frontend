@@ -1,8 +1,11 @@
 <script setup>
-import { inject, computed } from 'vue'
+import { inject, computed, ref } from 'vue'
 
 const brawlStat = inject('brawlStat')
 const mapping   = inject('mapping')
+
+const winRateTimeframe = ref('daily')
+const nemesisTimeframe = ref('daily')
 
 const getBrawlerName = (id) => {
   const entry = mapping.value?.brawler?.[String(id)]
@@ -13,7 +16,17 @@ const getBrawlerImage = (id) => {
   return mapping.value?.brawler?.[String(id)]?.image || null
 }
 
-const daily = computed(() => brawlStat.value?.daily)
+const topWinRates = computed(() =>
+  brawlStat.value?.[winRateTimeframe.value]?.top_win_rates || []
+)
+
+const topNemesis = computed(() =>
+  brawlStat.value?.[nemesisTimeframe.value]?.top_nemesis_brawlers || []
+)
+
+const validDays = computed(() => 
+  brawlStat.value?.valid_days || 1
+)
 </script>
 
 <template>
@@ -29,10 +42,24 @@ const daily = computed(() => brawlStat.value?.daily)
 
       <!-- 今日勝率 Top 15 -->
       <section class="bg-gray-800 rounded-2xl p-4 md:p-6 shadow-xl border border-gray-700">
-        <h2 class="text-xl md:text-2xl font-bold text-green-400 mb-6 flex items-center gap-2">🏆 今日勝率 Top 15</h2>
+        <div class="flex items-center mb-6 gap-2">
+          <h2 class="text-xl md:text-2xl font-bold text-green-400 flex items-center gap-2">🏆 勝率 Top 15</h2>
+          <div class="flex gap-1 ml-auto">
+            <button
+              @click="winRateTimeframe = 'daily'"
+              :class="winRateTimeframe === 'daily' ? 'bg-yellow-500 text-gray-900' : 'bg-gray-700 text-gray-400 hover:text-white'"
+              class="px-2 py-1 rounded text-xs font-bold transition-colors"
+            >今日</button>
+            <button
+              @click="winRateTimeframe = 'rolling_28d'"
+              :class="winRateTimeframe === 'rolling_28d' ? 'bg-yellow-500 text-gray-900' : 'bg-gray-700 text-gray-400 hover:text-white'"
+              class="px-2 py-1 rounded text-xs font-bold transition-colors"
+            >{{ validDays }}天</button>
+          </div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div
-            v-for="(brawler, index) in daily.top_win_rates"
+            v-for="(brawler, index) in topWinRates"
             :key="brawler.brawler_id"
             class="flex justify-between items-center p-3 bg-gray-750/50 hover:bg-gray-700 rounded-lg border border-transparent hover:border-gray-500 transition-colors"
           >
@@ -52,10 +79,24 @@ const daily = computed(() => brawlStat.value?.daily)
 
       <!-- 全服環境毒瘤 -->
       <section class="bg-gray-800 rounded-2xl p-4 md:p-6 shadow-xl border border-gray-700">
-        <h2 class="text-xl md:text-2xl font-bold text-red-400 mb-6 flex items-center gap-2">👿 全服環境毒瘤</h2>
+        <div class="flex items-center mb-6 gap-2">
+          <h2 class="text-xl md:text-2xl font-bold text-red-400 flex items-center gap-2">👿 全服環境毒瘤</h2>
+          <div class="flex gap-1 ml-auto">
+            <button
+              @click="nemesisTimeframe = 'daily'"
+              :class="nemesisTimeframe === 'daily' ? 'bg-yellow-500 text-gray-900' : 'bg-gray-700 text-gray-400 hover:text-white'"
+              class="px-2 py-1 rounded text-xs font-bold transition-colors"
+            >今日</button>
+            <button
+              @click="nemesisTimeframe = 'rolling_28d'"
+              :class="nemesisTimeframe === 'rolling_28d' ? 'bg-yellow-500 text-gray-900' : 'bg-gray-700 text-gray-400 hover:text-white'"
+              class="px-2 py-1 rounded text-xs font-bold transition-colors"
+            >{{ validDays }}天</button>
+          </div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div
-            v-for="(brawler, index) in daily.top_nemesis_brawlers"
+            v-for="(brawler, index) in topNemesis"
             :key="brawler.enemy_brawler_id"
             class="flex justify-between items-center p-3 bg-gray-750/50 hover:bg-gray-700 rounded-lg border border-transparent hover:border-red-900/50 transition-colors"
           >

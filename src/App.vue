@@ -6,9 +6,15 @@ const brawlStat  = shallowRef(null)
 const mapping    = shallowRef(null)
 const isLoading  = ref(true)
 const errorMessage = ref('')
+const timeframe = ref('daily')
+provide('timeframe', timeframe)
 
-const STAT_URL    = 'https://cdn.jsdelivr.net/gh/PySong01/brawl-data@main/stat/brawl_stat_latest.json'
-const MAPPING_URL = 'https://cdn.jsdelivr.net/gh/PySong01/brawl-data@main/mapping.json'
+//代管，但快取會保留一天，要想辦法清
+//const STAT_URL    = 'https://cdn.jsdelivr.net/gh/PySong01/brawl-data@main/stat/brawl_stat_latest.json'
+//const MAPPING_URL = 'https://cdn.jsdelivr.net/gh/PySong01/brawl-data@main/mapping.json'
+const STAT_URL    = 'https://raw.githubusercontent.com/PySong01/brawl-data/main/stat/brawl_stat_latest.json'
+const MAPPING_URL = 'https://raw.githubusercontent.com/PySong01/brawl-data/main/mapping.json'
+
 
 onMounted(async () => {
   try {

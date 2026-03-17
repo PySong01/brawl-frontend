@@ -7,15 +7,17 @@ const mapping   = inject('mapping')
 const selectedBrawlerId = ref(null)
 const searchQuery       = ref('')
 const debouncedQuery    = ref('')
-let timeoutId = null
+const mapsTimeframe     = ref('daily')
+const countersTimeframe = ref('daily')
 
+let timeoutId = null
 watch(searchQuery, (val) => {
   clearTimeout(timeoutId)
   timeoutId = setTimeout(() => { debouncedQuery.value = val }, 300)
 })
 
 const clearSearch = () => {
-  searchQuery.value   = ''
+  searchQuery.value    = ''
   debouncedQuery.value = ''
 }
 
@@ -36,6 +38,11 @@ const getMapName = (mapKey) => {
   return mapping.value?.map?.[mapKey]?.name_zh || mapKey
 }
 
+const validDays = computed(() => 
+  brawlStat.value?.valid_days || 1
+)
+
+// 英雄列表永遠從 daily 的 brawlers 取 key，只是顯示資料時按 timeframe 切換
 const allBrawlers = computed(() => brawlStat.value?.daily?.brawlers || {})
 
 const filteredBrawlers = computed(() => {
@@ -43,18 +50,22 @@ const filteredBrawlers = computed(() => {
   if (!query) return allBrawlers.value
 
   const result = {}
-  for (const [id, data] of Object.entries(allBrawlers.value)) {
-    const name    = getBrawlerName(id).toLowerCase()
-    const nameEn  = (mapping.value?.brawler?.[id]?.name_en || '').toLowerCase()
+  for (const [id] of Object.entries(allBrawlers.value)) {
+    const name   = getBrawlerName(id).toLowerCase()
+    const nameEn = (mapping.value?.brawler?.[id]?.name_en || '').toLowerCase()
     if (name.includes(query) || nameEn.includes(query) || id.includes(query)) {
-      result[id] = data
+      result[id] = allBrawlers.value[id]
     }
   }
   return result
 })
 
-const selectedBrawlerData = computed(() =>
-  selectedBrawlerId.value ? allBrawlers.value[selectedBrawlerId.value] : null
+const selectedBrawlerMaps = computed(() =>
+  brawlStat.value?.[mapsTimeframe.value]?.brawlers?.[selectedBrawlerId.value]?.top_maps || []
+)
+
+const selectedBrawlerCounters = computed(() =>
+  brawlStat.value?.[countersTimeframe.value]?.brawlers?.[selectedBrawlerId.value]?.top_counters || []
 )
 </script>
 
@@ -135,10 +146,24 @@ const selectedBrawlerData = computed(() =>
 
         <!-- 最佳發揮地圖 -->
         <section class="bg-gray-800 rounded-2xl p-5 md:p-6 border border-gray-700 shadow-xl">
-          <h3 class="text-lg md:text-xl font-bold text-blue-400 mb-4 flex items-center gap-2">🗺️ 最佳發揮地圖</h3>
+          <div class="flex items-center mb-4 gap-2">
+            <h3 class="text-lg md:text-xl font-bold text-blue-400 flex items-center gap-2">🗺️ 最佳發揮地圖</h3>
+            <div class="flex gap-1 ml-auto">
+              <button
+                @click="mapsTimeframe = 'daily'"
+                :class="mapsTimeframe === 'daily' ? 'bg-yellow-500 text-gray-900' : 'bg-gray-700 text-gray-400 hover:text-white'"
+                class="px-2 py-1 rounded text-xs font-bold transition-colors"
+              >今日</button>
+              <button
+                @click="mapsTimeframe = 'rolling_28d'"
+                :class="mapsTimeframe === 'rolling_28d' ? 'bg-yellow-500 text-gray-900' : 'bg-gray-700 text-gray-400 hover:text-white'"
+                class="px-2 py-1 rounded text-xs font-bold transition-colors"
+              >{{ validDays }}天</button>
+            </div>
+          </div>
           <ul class="space-y-2 md:space-y-3">
             <li
-              v-for="(mapStat, index) in selectedBrawlerData.top_maps"
+              v-for="(mapStat, index) in selectedBrawlerMaps"
               :key="index"
               class="bg-gray-750/50 p-3 rounded-lg border border-gray-600 flex justify-between items-center hover:bg-gray-700 transition-colors"
             >
@@ -150,15 +175,32 @@ const selectedBrawlerData = computed(() =>
                 勝率: {{ mapStat.map_win_pct }}%
               </span>
             </li>
+            <li v-if="selectedBrawlerMaps.length === 0" class="text-gray-500 text-sm text-center py-4">
+              此時間範圍內無資料
+            </li>
           </ul>
         </section>
 
         <!-- 致命天敵 -->
         <section class="bg-gray-800 rounded-2xl p-5 md:p-6 border border-gray-700 shadow-xl">
-          <h3 class="text-lg md:text-xl font-bold text-red-400 mb-4 flex items-center gap-2">☠️ 致命天敵</h3>
+          <div class="flex items-center mb-4 gap-2">
+            <h3 class="text-lg md:text-xl font-bold text-red-400 flex items-center gap-2">☠️ 致命天敵</h3>
+            <div class="flex gap-1 ml-auto">
+              <button
+                @click="countersTimeframe = 'daily'"
+                :class="countersTimeframe === 'daily' ? 'bg-yellow-500 text-gray-900' : 'bg-gray-700 text-gray-400 hover:text-white'"
+                class="px-2 py-1 rounded text-xs font-bold transition-colors"
+              >今日</button>
+              <button
+                @click="countersTimeframe = 'rolling_28d'"
+                :class="countersTimeframe === 'rolling_28d' ? 'bg-yellow-500 text-gray-900' : 'bg-gray-700 text-gray-400 hover:text-white'"
+                class="px-2 py-1 rounded text-xs font-bold transition-colors"
+              >{{ validDays }}天</button>
+            </div>
+          </div>
           <ul class="space-y-2 md:space-y-3">
             <li
-              v-for="(counter, index) in selectedBrawlerData.top_counters"
+              v-for="(counter, index) in selectedBrawlerCounters"
               :key="index"
               class="bg-gray-750/50 p-3 rounded-lg border border-gray-600 flex justify-between items-center hover:bg-gray-700 transition-colors"
             >
@@ -176,6 +218,9 @@ const selectedBrawlerData = computed(() =>
                 </span>
                 <span class="text-gray-500 text-xs">樣本: {{ counter.encounters }} 場</span>
               </div>
+            </li>
+            <li v-if="selectedBrawlerCounters.length === 0" class="text-gray-500 text-sm text-center py-4">
+              此時間範圍內無資料
             </li>
           </ul>
         </section>

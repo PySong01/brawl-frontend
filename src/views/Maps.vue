@@ -87,6 +87,7 @@ const selectedMapData = computed(() =>
             <img
               v-if="getMapImage(mapKey)"
               :src="getMapImage(mapKey)"
+              loading="lazy"
               class="w-full h-full object-cover"
             />
             <div v-else class="w-full h-full flex items-center justify-center text-gray-600 text-4xl">🗺️</div>
