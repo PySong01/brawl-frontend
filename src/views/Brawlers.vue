@@ -172,7 +172,7 @@ const selectedBrawlerCounters = computed(() =>
                 <span class="text-sm md:text-base">{{ getMapName(mapStat.map) }}</span>
               </span>
               <span class="text-blue-300 bg-blue-900/30 px-2 py-1 rounded text-xs md:text-sm font-bold whitespace-nowrap border border-blue-800/50">
-                勝率: {{ mapStat.map_win_pct }}%
+                勝率: {{ mapStat.win_map_pct }}%
               </span>
             </li>
             <li v-if="selectedBrawlerMaps.length === 0" class="text-gray-500 text-sm text-center py-4">
@@ -214,7 +214,7 @@ const selectedBrawlerCounters = computed(() =>
               </div>
               <div class="flex flex-col items-end gap-1">
                 <span class="text-red-400 font-bold bg-red-900/30 px-2 py-1 rounded text-xs whitespace-nowrap border border-red-800/50">
-                  額外風險: +{{ counter.excess_risk_pct }}%
+                  額外敗率: +{{ counter.excess_risk_pct }}%
                 </span>
                 <span class="text-gray-500 text-xs">樣本: {{ counter.encounters }} 場</span>
               </div>
