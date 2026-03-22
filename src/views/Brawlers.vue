@@ -214,7 +214,7 @@ const selectedBrawlerCounters = computed(() =>
               </div>
               <div class="flex flex-col items-end gap-1">
                 <span class="text-red-400 font-bold bg-red-900/30 px-2 py-1 rounded text-xs whitespace-nowrap border border-red-800/50">
-                  額外敗率: +{{ counter.excess_risk_pct }}%
+                  相對額外敗率: +{{ counter.excess_risk_pct }}%
                 </span>
                 <span class="text-gray-500 text-xs">樣本: {{ counter.encounters }} 場</span>
               </div>

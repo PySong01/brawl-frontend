@@ -1,6 +1,10 @@
 <script setup>
 import { inject, ref, computed } from 'vue'
 
+defineOptions({
+  name: 'MapsView',
+})
+
 const brawlStat = inject('brawlStat')
 const mapping   = inject('mapping')
 
@@ -34,18 +38,80 @@ const getMapImage = (mapKey) => {
 
 const allMaps = computed(() => brawlStat.value?.daily?.maps || {})
 
+const getMapDataScore = (mapData) => {
+  const topBrawlerWins = (mapData?.top_brawlers || []).reduce(
+    (total, entry) => total + (entry.win_count || 0),
+    0,
+  )
+  const topComboWins = (mapData?.top_combos || []).reduce(
+    (total, entry) => total + (entry.combo_count || 0),
+    0,
+  )
+
+  return topBrawlerWins + topComboWins
+}
+
+const sortedMapEntries = computed(() =>
+  Object.entries(allMaps.value).sort(([mapKeyA, mapDataA], [mapKeyB, mapDataB]) => {
+    const isInRotationA = Boolean(mapDataA?.is_in_rotation)
+    const isInRotationB = Boolean(mapDataB?.is_in_rotation)
+
+    if (isInRotationA !== isInRotationB) {
+      return Number(isInRotationB) - Number(isInRotationA)
+    }
+
+    const scoreDiff = getMapDataScore(mapDataB) - getMapDataScore(mapDataA)
+    if (scoreDiff !== 0) {
+      return scoreDiff
+    }
+
+    const rotationRankA = mapDataA?.rotation_rank ?? Number.MAX_SAFE_INTEGER
+    const rotationRankB = mapDataB?.rotation_rank ?? Number.MAX_SAFE_INTEGER
+    if (rotationRankA !== rotationRankB) {
+      return rotationRankA - rotationRankB
+    }
+
+    return getMapName(mapKeyA).localeCompare(getMapName(mapKeyB), 'zh-Hant')
+  }),
+)
+
 const filteredMaps = computed(() => {
   const query = searchQuery.value.trim().toLowerCase()
-  if (!query) return allMaps.value
+  if (!query) return sortedMapEntries.value
 
-  const result = {}
-  for (const [key, data] of Object.entries(allMaps.value)) {
+  return sortedMapEntries.value.filter(([key]) => {
     const zhName = getMapName(key).toLowerCase()
-    if (zhName.includes(query) || key.toLowerCase().includes(query)) {
-      result[key] = data
+    return zhName.includes(query) || key.toLowerCase().includes(query)
+  })
+})
+
+const groupedMapSections = computed(() => {
+  const groupedSections = []
+  const sectionByMode = new Map()
+
+  for (const [mapKey, mapData] of filteredMaps.value) {
+    const modeKey = mapData?.mode || 'unknown'
+
+    if (!sectionByMode.has(modeKey)) {
+      const section = {
+        mode: modeKey,
+        maps: [],
+        rotationCount: 0,
+        totalDataScore: 0,
+      }
+      sectionByMode.set(modeKey, section)
+      groupedSections.push(section)
+    }
+
+    const section = sectionByMode.get(modeKey)
+    section.maps.push({ mapKey, mapData })
+    section.totalDataScore += getMapDataScore(mapData)
+    if (mapData?.is_in_rotation) {
+      section.rotationCount += 1
     }
   }
-  return result
+
+  return groupedSections
 })
 
 const selectedMapData = computed(() =>
@@ -76,34 +142,83 @@ const selectedMapData = computed(() =>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
-        <div
-          v-for="(mapData, mapKey) in filteredMaps"
-          :key="mapKey"
-          @click="selectedMap = mapKey"
-          class="bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-500 rounded-xl overflow-hidden cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-yellow-900/20 group"
+      <div v-if="groupedMapSections.length" class="space-y-6">
+        <section
+          v-for="section in groupedMapSections"
+          :key="section.mode"
+          class="rounded-2xl border border-gray-700 bg-gradient-to-br from-gray-800 to-gray-900 p-4 md:p-5 shadow-xl"
         >
-          <div class="relative aspect-[3/4] bg-gray-750">
-            <img
-              v-if="getMapImage(mapKey)"
-              :src="getMapImage(mapKey)"
-              loading="lazy"
-              class="w-full h-full object-cover"
-            />
-            <div v-else class="w-full h-full flex items-center justify-center text-gray-600 text-4xl">🗺️</div>
-            <div class="absolute top-2 left-2">
-              <img
-                v-if="getModeImage(mapData.mode)"
-                :src="getModeImage(mapData.mode)"
-                class="w-6 h-6"
-              />
+          <div class="mb-4 flex flex-col gap-3 border-b border-gray-700 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex items-center gap-3">
+              <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-900/70 ring-1 ring-gray-700">
+                <img
+                  v-if="getModeImage(section.mode)"
+                  :src="getModeImage(section.mode)"
+                  class="h-7 w-7"
+                />
+                <span v-else class="text-lg">🎮</span>
+              </div>
+              <div>
+                <p class="text-sm font-black tracking-wide text-white">{{ getModeName(section.mode) }}</p>
+                <p class="text-xs text-gray-400">{{ section.maps.length }} 張地圖</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span
+                v-if="section.rotationCount"
+                class="rounded-full bg-yellow-400 px-3 py-1 text-gray-900"
+              >
+                {{ section.rotationCount }} 張在 Rotation
+              </span>
+              <span class="rounded-full border border-gray-600 bg-gray-900/70 px-3 py-1 text-gray-300">
+                資料量 {{ section.totalDataScore }}
+              </span>
             </div>
           </div>
-          <div class="p-3">
-            <p class="text-xs text-gray-500 mb-1">{{ getModeName(mapData.mode) }}</p>
-            <p class="text-sm font-bold text-gray-200 group-hover:text-yellow-400 transition-colors leading-tight">{{ getMapName(mapKey) }}</p>
+
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+            <div
+              v-for="{ mapKey, mapData } in section.maps"
+              :key="mapKey"
+              @click="selectedMap = mapKey"
+              class="bg-gray-800 hover:bg-gray-700 border border-gray-700 hover:border-yellow-500 rounded-xl overflow-hidden cursor-pointer transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-yellow-900/20 group"
+            >
+              <div class="relative aspect-[3/4] bg-gray-750">
+                <img
+                  v-if="getMapImage(mapKey)"
+                  :src="getMapImage(mapKey)"
+                  loading="lazy"
+                  class="w-full h-full object-cover"
+                />
+                <div v-else class="w-full h-full flex items-center justify-center text-gray-600 text-4xl">🗺️</div>
+                <div class="absolute top-2 left-2">
+                  <img
+                    v-if="getModeImage(mapData.mode)"
+                    :src="getModeImage(mapData.mode)"
+                    class="w-6 h-6"
+                  />
+                </div>
+                <div
+                  v-if="mapData.is_in_rotation"
+                  class="absolute top-2 right-2 rounded-full bg-yellow-400 px-2 py-1 text-[10px] font-black tracking-wide text-gray-900 shadow"
+                >
+                  ROTATION
+                </div>
+              </div>
+              <div class="p-3">
+                <p class="text-xs text-gray-500 mb-1">{{ getModeName(mapData.mode) }}</p>
+                <p class="text-sm font-bold text-gray-200 group-hover:text-yellow-400 transition-colors leading-tight">{{ getMapName(mapKey) }}</p>
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
+      </div>
+
+      <div
+        v-else
+        class="rounded-2xl border border-dashed border-gray-700 bg-gray-800/60 px-6 py-12 text-center text-gray-400"
+      >
+        找不到符合搜尋條件的地圖。
       </div>
     </div>
 
