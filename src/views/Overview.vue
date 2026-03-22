@@ -1,8 +1,16 @@
 <script setup>
 import { inject, computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { getReturnToPath } from '../router/navigation'
+
+defineOptions({
+  name: 'OverviewView',
+})
 
 const brawlStat = inject('brawlStat')
 const mapping   = inject('mapping')
+const route     = useRoute()
+const router    = useRouter()
 
 const winRateTimeframe = ref('daily')
 const nemesisTimeframe = ref('daily')
@@ -27,6 +35,16 @@ const topNemesis = computed(() =>
 const validDays = computed(() => 
   brawlStat.value?.valid_days || 1
 )
+
+const openBrawler = (id) => {
+  router.push({
+    path: '/brawlers',
+    query: {
+      brawler: String(id),
+      returnTo: getReturnToPath(route, router),
+    },
+  })
+}
 </script>
 
 <template>
@@ -61,7 +79,8 @@ const validDays = computed(() =>
           <div
             v-for="(brawler, index) in topWinRates"
             :key="brawler.brawler_id"
-            class="flex justify-between items-center p-3 bg-gray-750/50 hover:bg-gray-700 rounded-lg border border-transparent hover:border-gray-500 transition-colors"
+            @click="openBrawler(brawler.brawler_id)"
+            class="flex justify-between items-center p-3 bg-gray-750/50 hover:bg-gray-700 rounded-lg border border-transparent hover:border-gray-500 transition-colors cursor-pointer"
           >
             <div class="flex items-center gap-2">
               <span class="text-gray-500 w-5 text-sm">{{ index + 1 }}.</span>
@@ -98,7 +117,8 @@ const validDays = computed(() =>
           <div
             v-for="(brawler, index) in topNemesis"
             :key="brawler.enemy_brawler_id"
-            class="flex justify-between items-center p-3 bg-gray-750/50 hover:bg-gray-700 rounded-lg border border-transparent hover:border-red-900/50 transition-colors"
+            @click="openBrawler(brawler.enemy_brawler_id)"
+            class="flex justify-between items-center p-3 bg-gray-750/50 hover:bg-gray-700 rounded-lg border border-transparent hover:border-red-900/50 transition-colors cursor-pointer"
           >
             <div class="flex items-center gap-2">
               <span class="text-gray-500 w-5 text-sm">{{ index + 1 }}.</span>

@@ -1,6 +1,26 @@
 @import "tailwindcss";
 
+:root {
+  --view-transition-duration: 180ms;
+  --view-transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
+  --view-transition-distance: 8px;
+}
+
 /* 幫整個網頁加上深色電競感背景 */
 body {
   @apply bg-gray-900 text-white; 
+}
+
+.view-fade-enter-active,
+.view-fade-leave-active {
+  transition:
+    opacity var(--view-transition-duration) var(--view-transition-easing),
+    transform var(--view-transition-duration) var(--view-transition-easing);
+  will-change: opacity, transform;
+}
+
+.view-fade-enter-from,
+.view-fade-leave-to {
+  opacity: 0;
+  transform: translateY(var(--view-transition-distance));
 }

@@ -1,6 +1,7 @@
 <script setup>
 import { shallowRef, ref, onMounted, provide } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
+import ViewTransition from './components/ViewTransition.vue'
 
 const brawlStat  = shallowRef(null)
 const mapping    = shallowRef(null)
@@ -101,20 +102,20 @@ const navLinks = [
       </div>
 
       <!-- 正常顯示 -->
-      <div v-else class="animate-fade-in">
-        <RouterView />
-      </div>
+      <RouterView v-else v-slot="{ Component, route: currentRoute }">
+        <ViewTransition
+          :transition-key="currentRoute.path"
+          appear
+        >
+          <KeepAlive>
+            <component
+              :is="Component"
+              :key="currentRoute.path"
+            />
+          </KeepAlive>
+        </ViewTransition>
+      </RouterView>
 
     </main>
   </div>
 </template>
-
-<style>
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in {
-  animation: fadeIn 0.3s ease-out forwards;
-}
-</style>
