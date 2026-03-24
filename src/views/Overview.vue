@@ -14,6 +14,8 @@ const router    = useRouter()
 
 const winRateTimeframe = ref('daily')
 const nemesisTimeframe = ref('daily')
+const strengthTimeframe = ref('daily')
+const pickRateTimeframe = ref('daily')
 
 const getBrawlerName = (id) => {
   const entry = mapping.value?.brawler?.[String(id)]
@@ -30,6 +32,14 @@ const topWinRates = computed(() =>
 
 const topNemesis = computed(() =>
   brawlStat.value?.[nemesisTimeframe.value]?.top_nemesis_brawlers || []
+)
+
+const topStrength = computed(() =>
+  brawlStat.value?.[strengthTimeframe.value]?.top_strength_brawlers || []
+)
+
+const topPickRates = computed(() =>
+  brawlStat.value?.[pickRateTimeframe.value]?.top_pick_rates || []
 )
 
 const validDays = computed(() => 
