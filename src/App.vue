@@ -55,7 +55,7 @@ const navLinks = [
     <nav class="bg-gray-800 border-b border-gray-700 sticky top-0 z-50 shadow-md">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
-          <div class="flex-shrink-0 font-black text-xl text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-amber-600 tracking-wider">
+          <div class="shrink-0 font-black text-xl text-transparent bg-clip-text bg-linear-to-r from-yellow-400 to-amber-600 tracking-wider">
             Brawl Meta
           </div>
           <div class="flex space-x-2 sm:space-x-4 overflow-x-auto">
@@ -75,19 +75,19 @@ const navLinks = [
       </div>
     </nav>
 
-    <main class="flex-grow max-w-6xl mx-auto w-full p-4 md:p-8">
+    <main class="grow max-w-6xl mx-auto w-full p-4 md:p-8">
 
       <!-- 載入中 -->
       <div v-if="isLoading" class="w-full space-y-12 animate-pulse pt-4">
         <div class="h-6 bg-gray-800 rounded-md w-48 mx-auto mb-8"></div>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 h-[500px]">
+          <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 h-125">
             <div class="h-8 bg-gray-700 rounded w-1/3 mb-6"></div>
             <div class="space-y-4">
               <div v-for="i in 6" :key="i" class="h-12 bg-gray-750 rounded-lg"></div>
             </div>
           </div>
-          <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 h-[500px]">
+          <div class="bg-gray-800 rounded-2xl p-6 border border-gray-700 h-125">
             <div class="h-8 bg-gray-700 rounded w-1/3 mb-6"></div>
             <div class="space-y-4">
               <div v-for="i in 6" :key="i" class="h-12 bg-gray-750 rounded-lg"></div>
